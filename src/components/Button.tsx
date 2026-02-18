@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Pressable, Text, StyleSheet } from "react-native";
-import { theme } from "../theme/theme";
+import { useTheme } from "../theme";
+import type { AppTheme } from "../theme";
 
 type Props = {
   label: string;
@@ -9,6 +10,9 @@ type Props = {
 };
 
 export const Button = ({ label, onPress, variant = "primary" }: Props) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <Pressable
       onPress={onPress}
@@ -23,7 +27,7 @@ export const Button = ({ label, onPress, variant = "primary" }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   base: {
     paddingVertical: 14,
     borderRadius: theme.radius.md,
@@ -46,7 +50,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   textGhost: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   pressed: {
     transform: [{ scale: 0.98 }],

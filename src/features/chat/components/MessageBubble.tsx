@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 import { Message } from "../types";
 
 type Props = {
@@ -9,6 +10,9 @@ type Props = {
 };
 
 export const MessageBubble: React.FC<Props> = ({ message, isOwn }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const createdAt = new Date(message.createdAt);
   const timeLabel = `${createdAt.getHours().toString().padStart(2, "0")}:${createdAt
     .getMinutes()
@@ -25,7 +29,7 @@ export const MessageBubble: React.FC<Props> = ({ message, isOwn }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   row: {
     marginBottom: theme.spacing.sm,
     flexDirection: "row",
@@ -56,7 +60,7 @@ const styles = StyleSheet.create({
     color: "white",
   },
   otherText: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   time: {
     fontSize: 11,
@@ -67,6 +71,6 @@ const styles = StyleSheet.create({
     color: "#E7F2EE",
   },
   otherTime: {
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
 });

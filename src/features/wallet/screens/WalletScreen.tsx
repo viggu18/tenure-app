@@ -1,11 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { StyleSheet, Text, View, Pressable } from "react-native";
 import { BalanceCard } from "../components/BalanceCard";
 import { TransactionList } from "../components/TransactionList";
 import { useWallet } from "../useWallet";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 export const WalletScreen: React.FC = () => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const [tab, setTab] = useState<"payments" | "payouts">("payments");
   const {
     wallet,
@@ -64,7 +68,7 @@ export const WalletScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -73,7 +77,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.md,
   },
   tabs: {
@@ -94,14 +98,14 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.primarySoft,
   },
   tabText: {
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   activeTabText: {
     color: theme.colors.primary,
     fontWeight: "600",
   },
   error: {
-    color: theme.colors.danger,
+    color: theme.colors.error,
     marginBottom: theme.spacing.sm,
   },
 });

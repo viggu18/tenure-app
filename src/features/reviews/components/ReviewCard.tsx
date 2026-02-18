@@ -1,14 +1,18 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Review } from "../types";
 import { StarRatingDisplay } from "./StarRatingDisplay";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   review: Review;
 };
 
 export const ReviewCard: React.FC<Props> = ({ review }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const date = new Date(review.createdAt).toLocaleDateString();
 
   return (
@@ -20,7 +24,7 @@ export const ReviewCard: React.FC<Props> = ({ review }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
@@ -31,11 +35,11 @@ const styles = StyleSheet.create({
   },
   comment: {
     marginTop: theme.spacing.sm,
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   date: {
     marginTop: theme.spacing.sm,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
     fontSize: 12,
   },
 });

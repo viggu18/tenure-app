@@ -1,7 +1,7 @@
-import React from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import React, { useMemo } from "react";
+import { Image, Text, View, type ViewStyle, type TextStyle, type ImageStyle } from "react-native";
 import { DiscoveryResult } from "../types";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
 
 type Props = {
   item: DiscoveryResult;
@@ -17,6 +17,96 @@ const formatRating = (rating: number, count: number) => {
 };
 
 export const CompanionCard: React.FC<Props> = ({ item }) => {
+  const { theme } = useTheme();
+
+  const styles = useMemo(() => {
+    const avatarSize = theme.spacing.xxl + theme.spacing.md;
+    const badgePaddingVertical = theme.spacing.xs;
+
+    return {
+      card: {
+        backgroundColor: theme.colors.surface,
+        padding: theme.spacing.md,
+        borderRadius: theme.radius.md,
+        marginBottom: theme.spacing.md,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        ...theme.shadows.card,
+      } as ViewStyle,
+      row: {
+        flexDirection: "row",
+        alignItems: "center",
+      } as ViewStyle,
+      avatar: {
+        width: avatarSize,
+        height: avatarSize,
+        borderRadius: avatarSize / 2,
+        backgroundColor: theme.colors.primarySoft,
+        marginRight: theme.spacing.md,
+      } as ImageStyle,
+      main: {
+        flex: 1,
+      } as ViewStyle,
+      headerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+      } as ViewStyle,
+      name: {
+        fontSize: theme.typography.body.fontSize,
+        fontWeight: "600",
+        color: theme.colors.textPrimaryPrimary,
+        flex: 1,
+        marginRight: theme.spacing.sm,
+      } as TextStyle,
+      verified: {
+        fontSize: theme.typography.caption.fontSize,
+        color: theme.colors.success,
+        backgroundColor: theme.colors.primarySoft,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: badgePaddingVertical,
+        borderRadius: theme.radius.sm,
+      } as TextStyle,
+      headline: {
+        marginTop: theme.spacing.xs,
+        color: theme.colors.textPrimaryMuted,
+      } as TextStyle,
+      metaRow: {
+        marginTop: theme.spacing.sm,
+        flexDirection: "row",
+        justifyContent: "space-between",
+      } as ViewStyle,
+      price: {
+        fontWeight: "600",
+        color: theme.colors.textPrimaryPrimary,
+      } as TextStyle,
+      rating: {
+        color: theme.colors.textPrimaryMuted,
+      } as TextStyle,
+      badgeRow: {
+        marginTop: theme.spacing.sm,
+        flexDirection: "row",
+        justifyContent: "space-between",
+      } as ViewStyle,
+      badge: {
+        fontSize: theme.typography.caption.fontSize,
+        color: theme.colors.textPrimaryPrimary,
+        borderColor: theme.colors.border,
+        borderWidth: 1,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: badgePaddingVertical,
+        borderRadius: theme.radius.sm,
+      } as TextStyle,
+      badgeSuccess: {
+        color: theme.colors.success,
+        borderColor: theme.colors.success,
+      } as TextStyle,
+      badgeMuted: {
+        color: theme.colors.textPrimaryMuted,
+      } as TextStyle,
+    };
+  }, [theme]);
+
   return (
     <View style={styles.card}>
       <View style={styles.row}>
@@ -53,86 +143,3 @@ export const CompanionCard: React.FC<Props> = ({ item }) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: theme.colors.surface,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
-    marginBottom: theme.spacing.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    ...theme.shadow.card,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: theme.colors.primarySoft,
-    marginRight: theme.spacing.md,
-  },
-  main: {
-    flex: 1,
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: theme.colors.text,
-    flex: 1,
-    marginRight: theme.spacing.sm,
-  },
-  verified: {
-    fontSize: 12,
-    color: theme.colors.success,
-    backgroundColor: theme.colors.primarySoft,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 4,
-    borderRadius: theme.radius.sm,
-  },
-  headline: {
-    marginTop: 4,
-    color: theme.colors.muted,
-  },
-  metaRow: {
-    marginTop: theme.spacing.sm,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  price: {
-    fontWeight: "600",
-    color: theme.colors.text,
-  },
-  rating: {
-    color: theme.colors.muted,
-  },
-  badgeRow: {
-    marginTop: theme.spacing.sm,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  badge: {
-    fontSize: 12,
-    color: theme.colors.text,
-    borderColor: theme.colors.border,
-    borderWidth: 1,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 4,
-    borderRadius: theme.radius.sm,
-  },
-  badgeSuccess: {
-    color: theme.colors.success,
-    borderColor: theme.colors.success,
-  },
-  badgeMuted: {
-    color: theme.colors.muted,
-  },
-});

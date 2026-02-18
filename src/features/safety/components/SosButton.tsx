@@ -1,12 +1,16 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   onPress: () => void;
 };
 
 export const SosButton: React.FC<Props> = ({ onPress }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <View style={styles.container}>
       <Pressable style={styles.button} onPress={onPress}>
@@ -17,7 +21,7 @@ export const SosButton: React.FC<Props> = ({ onPress }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     alignItems: "center",
     marginBottom: theme.spacing.lg,
@@ -26,7 +30,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: theme.colors.danger,
+    backgroundColor: theme.colors.error,
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#000",
@@ -42,6 +46,6 @@ const styles = StyleSheet.create({
   },
   helper: {
     marginTop: theme.spacing.sm,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
 });

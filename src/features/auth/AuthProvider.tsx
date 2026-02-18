@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { apiClient } from "../../services/api/client";
-import { clearTokens, getTokens, saveAccessToken, saveRefreshToken } from "../../services/auth/storage";
+import {
+  clearTokens,
+  getTokens,
+  saveAccessToken,
+  saveRefreshToken,
+  setOnboardingCompleted,
+} from "../../services/auth/storage";
 
 export type AuthUser = {
   id: string;
@@ -31,11 +37,24 @@ type AuthResponse = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const decodeBase64Url = (value: string): string | null => {
+  try {
+    const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+    if (typeof globalThis.atob !== "function") return null;
+    return globalThis.atob(padded);
+  } catch {
+    return null;
+  }
+};
+
 const decodeUser = (token: string): AuthUser | null => {
   try {
     const payload = token.split(".")[1];
     if (!payload) return null;
-    const decoded = JSON.parse(atob(payload)) as { id?: string; role?: AuthUser["role"] };
+    const decodedPayload = decodeBase64Url(payload);
+    if (!decodedPayload) return null;
+    const decoded = JSON.parse(decodedPayload) as { id?: string; role?: AuthUser["role"] };
     if (!decoded?.id || !decoded?.role) return null;
     return { id: decoded.id, role: decoded.role };
   } catch {
@@ -59,7 +78,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
       }
 
       const user = decodeUser(accessToken);
-      setState({ isLoading: false, isAuthenticated: !!user, user });
+      setState({ isLoading: false, isAuthenticated: true, user });
     };
 
     void boot();
@@ -77,6 +96,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
     const response = await apiClient.post<AuthResponse>("/auth/register", input);
     await saveAccessToken(response.data.accessToken);
     await saveRefreshToken(response.data.refreshToken);
+    await setOnboardingCompleted(false);
     const user = response.data.user ?? decodeUser(response.data.accessToken);
     setState({ isLoading: false, isAuthenticated: true, user });
   };

@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { EmergencyContact } from "../types";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   contact: EmergencyContact;
@@ -9,6 +10,9 @@ type Props = {
 };
 
 export const EmergencyContactItem: React.FC<Props> = ({ contact, onDelete }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <View style={styles.row}>
       <View style={styles.main}>
@@ -22,7 +26,7 @@ export const EmergencyContactItem: React.FC<Props> = ({ contact, onDelete }) => 
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -40,14 +44,14 @@ const styles = StyleSheet.create({
   },
   name: {
     fontWeight: "600",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   meta: {
     marginTop: 4,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   remove: {
-    color: theme.colors.danger,
+    color: theme.colors.error,
     fontWeight: "600",
   },
 });

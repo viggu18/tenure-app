@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 export type TransactionItemProps = {
   type: "payment" | "payout";
@@ -19,6 +20,9 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
   createdAt,
   bookingId,
 }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const isPayout = type === "payout";
   const date = new Date(createdAt).toLocaleDateString();
   const sign = isPayout ? "+" : "-";
@@ -39,7 +43,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   row: {
     padding: theme.spacing.md,
     borderWidth: 1,
@@ -55,11 +59,11 @@ const styles = StyleSheet.create({
   },
   booking: {
     fontWeight: "600",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   date: {
     marginTop: 4,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   meta: {
     alignItems: "flex-end",
@@ -71,11 +75,11 @@ const styles = StyleSheet.create({
     color: theme.colors.success,
   },
   amountRed: {
-    color: theme.colors.danger,
+    color: theme.colors.error,
   },
   status: {
     marginTop: 4,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
     fontSize: 12,
   },
 });

@@ -1,12 +1,16 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { TextInput, StyleSheet, TextInputProps } from "react-native";
-import { theme } from "../theme/theme";
+import { useTheme } from "../theme";
+import type { AppTheme } from "../theme";
 
 export const Input = (props: TextInputProps) => {
-  return <TextInput placeholderTextColor={theme.colors.muted} style={styles.input} {...props} />;
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
+  return <TextInput placeholderTextColor={theme.colors.textMuted} style={styles.input} {...props} />;
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   input: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.md,
@@ -14,6 +18,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
 });

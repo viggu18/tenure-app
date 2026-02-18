@@ -2,6 +2,7 @@ import * as SecureStore from "expo-secure-store";
 
 const ACCESS_KEY = "auth.accessToken";
 const REFRESH_KEY = "auth.refreshToken";
+const ONBOARDING_KEY = "onboarding.completed";
 
 export type AuthTokens = {
   accessToken: string | null;
@@ -30,4 +31,14 @@ export const clearTokens = async () => {
     SecureStore.deleteItemAsync(ACCESS_KEY),
     SecureStore.deleteItemAsync(REFRESH_KEY),
   ]);
+};
+
+export const setOnboardingCompleted = async (completed: boolean) => {
+  await SecureStore.setItemAsync(ONBOARDING_KEY, completed ? "true" : "false");
+};
+
+export const getOnboardingCompleted = async (): Promise<boolean | null> => {
+  const value = await SecureStore.getItemAsync(ONBOARDING_KEY);
+  if (value == null) return null;
+  return value === "true";
 };

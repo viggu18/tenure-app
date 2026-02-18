@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   value: string;
@@ -9,6 +10,9 @@ type Props = {
 };
 
 export const RateInput: React.FC<Props> = ({ value, onChange, currency = "USD" }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Hourly rate</Text>
@@ -26,12 +30,12 @@ export const RateInput: React.FC<Props> = ({ value, onChange, currency = "USD" }
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     marginBottom: theme.spacing.md,
   },
   label: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.sm,
   },
   row: {
@@ -44,12 +48,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.sm,
   },
   currency: {
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
     marginRight: theme.spacing.sm,
   },
   input: {
     flex: 1,
     paddingVertical: theme.spacing.sm,
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
 });

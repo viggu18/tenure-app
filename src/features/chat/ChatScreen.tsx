@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
-import { theme } from "../../theme/theme";
+import { useTheme } from "../../theme";
+import type { AppTheme } from "../../theme";
 import { useSocket } from "../../hooks/useSocket";
 
 const SOCKET_URL = "ws://localhost:4000/ws";
@@ -10,6 +11,9 @@ const SOCKET_URL = "ws://localhost:4000/ws";
 type Message = { id: string; body: string; senderId: string };
 
 export const ChatScreen = () => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const { send, status, lastMessage } = useSocket(SOCKET_URL, "demo-token");
@@ -64,7 +68,7 @@ export const ChatScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
     padding: theme.spacing.lg,
@@ -74,10 +78,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   status: {
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   bubble: {
     backgroundColor: theme.colors.surface,
@@ -87,7 +91,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   body: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   row: {
     flexDirection: "row",

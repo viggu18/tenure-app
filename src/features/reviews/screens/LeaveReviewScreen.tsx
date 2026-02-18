@@ -1,10 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { StarRatingInput } from "../components/StarRatingInput";
 import { useCreateReview } from "../useCreateReview";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 export const LeaveReviewScreen: React.FC<any> = ({ route, navigation }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const { bookingId } = route.params;
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -48,7 +52,7 @@ export const LeaveReviewScreen: React.FC<any> = ({ route, navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -57,11 +61,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.md,
   },
   label: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.sm,
   },
   input: {
@@ -92,7 +96,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   error: {
-    color: theme.colors.danger,
+    color: theme.colors.error,
     marginBottom: theme.spacing.sm,
   },
 });

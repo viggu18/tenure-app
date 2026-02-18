@@ -1,9 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafety } from "../useSafety";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 export const BlockUserScreen: React.FC<any> = ({ route, navigation }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const { targetId } = route.params ?? {};
   const { block } = useSafety();
   const [reason, setReason] = useState("");
@@ -38,7 +42,7 @@ export const BlockUserScreen: React.FC<any> = ({ route, navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -47,11 +51,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.md,
   },
   label: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.sm,
   },
   input: {
@@ -68,7 +72,7 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   button: {
-    backgroundColor: theme.colors.danger,
+    backgroundColor: theme.colors.error,
     paddingVertical: theme.spacing.md,
     borderRadius: theme.radius.sm,
     alignItems: "center",

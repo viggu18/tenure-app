@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   value: number;
@@ -8,6 +9,9 @@ type Props = {
 };
 
 export const StarRatingInput: React.FC<Props> = ({ value, onChange }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <View style={styles.row}>
       {Array.from({ length: 5 }).map((_, index) => {
@@ -23,7 +27,7 @@ export const StarRatingInput: React.FC<Props> = ({ value, onChange }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   row: {
     flexDirection: "row",
     marginBottom: theme.spacing.md,
@@ -33,7 +37,7 @@ const styles = StyleSheet.create({
   },
   star: {
     fontSize: 28,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   starActive: {
     color: theme.colors.accent,

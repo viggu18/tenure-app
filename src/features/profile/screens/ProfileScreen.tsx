@@ -5,9 +5,13 @@ import { AvatarPicker } from "../components/AvatarPicker";
 import { InterestSelector } from "../components/InterestSelector";
 import { RateInput } from "../components/RateInput";
 import { useProfile } from "../useProfile";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 export const ProfileScreen: React.FC = () => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const { logout, user } = useAuth();
   const { profile, companionProfile, personas, isLoading, error, loadPersonas, loadCompanionProfile, saveProfile, saveInterests, saveCompanionProfile } = useProfile();
 
@@ -136,7 +140,7 @@ export const ProfileScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -148,11 +152,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.md,
   },
   label: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     marginBottom: theme.spacing.sm,
   },
   input: {
@@ -188,11 +192,11 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
   },
   logoutText: {
-    color: theme.colors.danger,
+    color: theme.colors.error,
     fontWeight: "600",
   },
   error: {
-    color: theme.colors.danger,
+    color: theme.colors.error,
     marginBottom: theme.spacing.sm,
   },
   center: {
@@ -203,6 +207,6 @@ const styles = StyleSheet.create({
   },
   helper: {
     marginTop: theme.spacing.sm,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
 });

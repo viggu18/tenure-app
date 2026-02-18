@@ -1,151 +1,237 @@
-import React, { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useMemo, useRef, useState } from "react";
+import {
+  Animated,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  View,
+  type ViewStyle,
+} from "react-native";
+import { useForm } from "react-hook-form";
+import axios from "axios";
 import { useAuth } from "../AuthProvider";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import {
+  Button,
+  Card,
+  FormError,
+  FormInput,
+  Screen,
+  Text,
+} from "../../../shared/components";
 
-export const RegisterScreen: React.FC<any> = ({ navigation }) => {
+interface RegisterScreenProps {
+  navigation: { navigate: (screen: string) => void; goBack: () => void };
+}
+
+interface RegisterFormValues {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export const RegisterScreen = ({ navigation }: RegisterScreenProps) => {
   const { register } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"EXPLORER" | "COMPANION">("EXPLORER");
+  const { theme } = useTheme();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const onSubmit = async () => {
-    setError(null);
+  const { control, handleSubmit, watch, setError, formState } = useForm<RegisterFormValues>({
+    defaultValues: {
+      fullName: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    mode: "onChange",
+  });
+
+  const passwordValue = watch("password");
+
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const onSubmit = handleSubmit(async ({ fullName, email, password }) => {
     setLoading(true);
     try {
-      await register({ email, password, role });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Registration failed";
-      setError(message);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      await register({ fullName, email, password });
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? (error.response?.data as { message?: string } | undefined)?.message || "Registration failed"
+        : error instanceof Error
+          ? error.message
+          : "Registration failed";
+      setError("root", { message });
     } finally {
       setLoading(false);
     }
+  });
+
+  const onPressIn = () => {
+    Animated.spring(scale, {
+      toValue: 0.98,
+      useNativeDriver: true,
+    }).start();
   };
 
+  const onPressOut = () => {
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const styles = useMemo(() => {
+    return {
+      container: {
+        flex: 1,
+        paddingVertical: theme.spacing.lg,
+      } as ViewStyle,
+      topSection: {
+        gap: theme.spacing.sm,
+        marginBottom: theme.spacing.lg,
+      } as ViewStyle,
+      backButton: {
+        alignSelf: "flex-start",
+      } as ViewStyle,
+      formCard: {
+        marginTop: theme.spacing.sm,
+      } as ViewStyle,
+      fieldSpacing: {
+        marginBottom: theme.spacing.md,
+      } as ViewStyle,
+      termsText: {
+        marginBottom: theme.spacing.md,
+      } as ViewStyle,
+      bottomSection: {
+        marginTop: theme.spacing.lg,
+        alignItems: "center",
+      } as ViewStyle,
+      loginRow: {
+        flexDirection: "row",
+        alignItems: "center",
+      } as ViewStyle,
+    };
+  }, [theme]);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Create account</Text>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <Screen safe scroll>
+        <View style={styles.container}>
+          <View style={styles.topSection}>
+            <Pressable style={styles.backButton} onPress={navigation.goBack}>
+              <Text variant="bodySmall" color="textSecondary">
+                Back
+              </Text>
+            </Pressable>
+            <Text variant="h2">Create Account</Text>
+            <Text variant="bodySmall" color="textSecondary">
+              Join the community and start exploring.
+            </Text>
+          </View>
 
-      <Text style={styles.label}>Email</Text>
-      <TextInput
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        placeholder="you@email.com"
-        style={styles.input}
-      />
+          <Card style={styles.formCard} shadow>
+            <FormInput
+              control={control}
+              name="fullName"
+              label="Full Name"
+              placeholder="Your full name"
+              rules={{
+                required: "Full name is required",
+                minLength: {
+                  value: 2,
+                  message: "Full name must be at least 2 characters",
+                },
+              }}
+              style={styles.fieldSpacing}
+            />
 
-      <Text style={styles.label}>Password</Text>
-      <TextInput
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        placeholder="At least 8 characters"
-        style={styles.input}
-      />
+            <FormInput
+              control={control}
+              name="email"
+              label="Email"
+              placeholder="you@email.com"
+              keyboardType="email-address"
+              rules={{
+                required: "Email is required",
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: "Enter a valid email",
+                },
+              }}
+              style={styles.fieldSpacing}
+            />
 
-      <Text style={styles.label}>I am joining as</Text>
-      <View style={styles.roleRow}>
-        <Pressable
-          style={[styles.roleChip, role === "EXPLORER" && styles.roleChipActive]}
-          onPress={() => setRole("EXPLORER")}
-        >
-          <Text style={[styles.roleText, role === "EXPLORER" && styles.roleTextActive]}>Explorer</Text>
-        </Pressable>
-        <Pressable
-          style={[styles.roleChip, role === "COMPANION" && styles.roleChipActive]}
-          onPress={() => setRole("COMPANION")}
-        >
-          <Text style={[styles.roleText, role === "COMPANION" && styles.roleTextActive]}>Companion</Text>
-        </Pressable>
-      </View>
+            <FormInput
+              control={control}
+              name="password"
+              label="Password"
+              placeholder="••••••••"
+              secureTextEntry
+              rules={{
+                required: "Password is required",
+                minLength: {
+                  value: 8,
+                  message: "Password must be at least 8 characters",
+                },
+              }}
+              style={styles.fieldSpacing}
+            />
 
-      <Pressable style={styles.button} onPress={onSubmit} disabled={loading}>
-        {loading ? <ActivityIndicator color="white" /> : <Text style={styles.buttonText}>Register</Text>}
-      </Pressable>
+            <FormInput
+              control={control}
+              name="confirmPassword"
+              label="Confirm Password"
+              placeholder="••••••••"
+              secureTextEntry
+              rules={{
+                required: "Confirm your password",
+                validate: (value) =>
+                  value === passwordValue || "Passwords do not match",
+              }}
+              style={styles.fieldSpacing}
+            />
 
-      <Pressable style={styles.link} onPress={() => navigation.navigate("Login")}>
-        <Text style={styles.linkText}>Already have an account</Text>
-      </Pressable>
-    </View>
+            <FormError message={formState.errors.root?.message} />
+
+            <Text variant="caption" color="textSecondary" style={styles.termsText}>
+              By creating an account, you agree to our Terms & Conditions.
+            </Text>
+
+            <Animated.View style={{ transform: [{ scale }] }}>
+              <Button
+                title="Create Account"
+                onPress={onSubmit}
+                onPressIn={onPressIn}
+                onPressOut={onPressOut}
+                disabled={loading}
+                loading={loading}
+                fullWidth
+              />
+            </Animated.View>
+          </Card>
+
+          <View style={styles.bottomSection}>
+            <View style={styles.loginRow}>
+              <Text variant="caption" color="textSecondary">
+                Already have an account?
+              </Text>
+              <Pressable onPress={() => navigation.navigate("Login")}>
+                <Text
+                  variant="caption"
+                  color="primary"
+                  style={{ marginLeft: theme.spacing.xs }}
+                >
+                  Login
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Screen>
+    </KeyboardAvoidingView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: theme.spacing.lg,
-    backgroundColor: theme.colors.background,
-    justifyContent: "center",
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: theme.colors.text,
-    marginBottom: theme.spacing.lg,
-  },
-  label: {
-    color: theme.colors.text,
-    marginBottom: theme.spacing.sm,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.surface,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    marginBottom: theme.spacing.md,
-  },
-  roleRow: {
-    flexDirection: "row",
-    marginBottom: theme.spacing.md,
-  },
-  roleChip: {
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.radius.sm,
-    marginRight: theme.spacing.sm,
-    backgroundColor: theme.colors.surface,
-  },
-  roleChipActive: {
-    backgroundColor: theme.colors.primarySoft,
-    borderColor: theme.colors.primary,
-  },
-  roleText: {
-    color: theme.colors.text,
-  },
-  roleTextActive: {
-    color: theme.colors.primary,
-    fontWeight: "600",
-  },
-  button: {
-    backgroundColor: theme.colors.primary,
-    paddingVertical: theme.spacing.md,
-    borderRadius: theme.radius.sm,
-    alignItems: "center",
-    marginTop: theme.spacing.md,
-  },
-  buttonText: {
-    color: "white",
-    fontWeight: "600",
-  },
-  link: {
-    marginTop: theme.spacing.md,
-    alignItems: "center",
-  },
-  linkText: {
-    color: theme.colors.primary,
-    fontWeight: "600",
-  },
-  error: {
-    color: theme.colors.danger,
-    marginBottom: theme.spacing.sm,
-  },
-});

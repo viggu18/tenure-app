@@ -1,13 +1,17 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { ChatPreview } from "../types";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   preview: ChatPreview;
 };
 
 export const ChatPreviewCard: React.FC<Props> = ({ preview }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <View style={styles.card}>
       <Image
@@ -29,7 +33,7 @@ export const ChatPreviewCard: React.FC<Props> = ({ preview }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
@@ -58,13 +62,13 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: "600",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     flex: 1,
     marginRight: theme.spacing.sm,
   },
   message: {
     marginTop: 4,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   badge: {
     backgroundColor: theme.colors.accent,

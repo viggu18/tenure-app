@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Card } from "../../components/Card";
-import { theme } from "../../theme/theme";
+import { useTheme } from "../../theme";
+import type { AppTheme } from "../../theme";
 
 export const WalletScreen = () => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Wallet</Text>
@@ -16,7 +20,7 @@ export const WalletScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
     padding: theme.spacing.lg,
@@ -26,7 +30,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "700",
     marginBottom: 12,
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   balance: {
     fontSize: 32,
@@ -34,6 +38,6 @@ const styles = StyleSheet.create({
     color: theme.colors.primary,
   },
   meta: {
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
 });

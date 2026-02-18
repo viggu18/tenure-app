@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Persona } from "../types";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   personas: Persona[];
@@ -10,6 +11,9 @@ type Props = {
 };
 
 export const InterestSelector: React.FC<Props> = ({ personas, selectedIds, onChange }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const toggle = (id: string) => {
     if (selectedIds.includes(id)) {
       onChange(selectedIds.filter((item) => item !== id));
@@ -38,7 +42,7 @@ export const InterestSelector: React.FC<Props> = ({ personas, selectedIds, onCha
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -59,7 +63,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.primary,
   },
   chipText: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   chipTextActive: {
     color: theme.colors.primary,

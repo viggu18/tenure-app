@@ -1,11 +1,15 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { CompanionCard } from "./components/CompanionCard";
 import { useDiscovery } from "./useDiscovery";
 import { DiscoveryResult } from "./types";
-import { theme } from "../../theme/theme";
+import { useTheme } from "../../theme";
+import type { AppTheme } from "../../theme";
 
 export const DiscoveryScreen: React.FC<any> = ({ navigation }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const { items, isLoading, isRefreshing, isLoadingMore, error, refresh, loadMore } = useDiscovery();
 
   const keyExtractor = useCallback((item: DiscoveryResult) => item.id, []);
@@ -77,7 +81,7 @@ export const DiscoveryScreen: React.FC<any> = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -93,7 +97,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   filterButton: {
     borderWidth: 1,
@@ -104,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
   },
   filterText: {
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   listContent: {
     paddingBottom: theme.spacing.xl,
@@ -117,7 +121,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: theme.spacing.sm,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   emptyState: {
     alignItems: "center",
@@ -126,17 +130,17 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
   },
   emptySubtitle: {
     marginTop: theme.spacing.sm,
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   footer: {
     paddingVertical: theme.spacing.md,
   },
   errorText: {
-    color: theme.colors.danger,
+    color: theme.colors.error,
     marginBottom: theme.spacing.sm,
   },
 });

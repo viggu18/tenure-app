@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { FlatList, StyleSheet, View, Text, ActivityIndicator } from "react-native";
 import { Payment, Payout } from "../types";
 import { TransactionItem } from "./TransactionItem";
-import { theme } from "../../../theme/theme";
+import { useTheme } from "../../../theme";
+import type { AppTheme } from "../../../theme";
 
 type Props = {
   type: "payment" | "payout";
@@ -21,6 +22,9 @@ export const TransactionList: React.FC<Props> = ({
   onRefresh,
   loadingMore,
 }) => {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   return (
     <FlatList
       data={items}
@@ -56,7 +60,7 @@ export const TransactionList: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppTheme) => StyleSheet.create({
   content: {
     paddingBottom: theme.spacing.xl,
   },
@@ -65,7 +69,7 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.lg,
   },
   emptyText: {
-    color: theme.colors.muted,
+    color: theme.colors.textMuted,
   },
   footer: {
     paddingVertical: theme.spacing.md,
